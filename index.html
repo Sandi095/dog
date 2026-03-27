@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>FoodDrop — Popular Food</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f4f4f4;
+      --white: #ffffff;
+      --black: #111111;
+      --gray: #8a8a8a;
+      --light-gray: #eeeeee;
+      --accent: #ff6b35;
+      --radius-lg: 28px;
+      --radius-pill: 50px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --shadow-card: 0 8px 32px rgba(0,0,0,0.10);
+      --transition: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      max-width: 430px;
+      margin: 0 auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ── HEADER ───────────────────────────────────── */
+    .header {
+      background: var(--white);
+      border-radius: 0 0 36px 36px;
+      padding-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .hand-zone {
+      height: 200px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #f9f9f9 0%, #ffffff 100%);
+    }
+
+    /* 3D animated hand */
+    .hand-svg {
+      width: 100px;
+      animation: handFloat 3s ease-in-out infinite, handBounce 6s ease-in-out infinite;
+      transform-origin: top center;
+      filter: drop-shadow(0 20px 30px rgba(0,0,0,0.10));
+    }
+
+    @keyframes handFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-14px) rotate(2deg); }
+    }
+    @keyframes handBounce {
+      0%, 100% { transform: translateY(0px) scaleX(1); }
+      25% { transform: translateY(-6px) scaleX(0.98); }
+      50% { transform: translateY(-14px) scaleX(1.02); }
+      75% { transform: translateY(-4px) scaleX(0.99); }
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 8px;
+      margin-top: 8px;
+    }
+
+    .nav-icon {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--light-gray);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 300ms var(--transition), background 300ms var(--transition);
+    }
+    .nav-icon:active { transform: scale(0.92); background: #e0e0e0; }
+
+    .nav-icon svg { width: 20px; height: 20px; stroke: var(--black); stroke-width: 2; fill: none; }
+
+    .location-block { text-align: center; }
+    .location-label { font-size: 12px; color: var(--gray); font-weight: 400; }
+    .location-city { font-size: 17px; font-weight: 700; color: var(--black); display: flex; align-items: center; gap: 4px; justify-content: center; cursor: pointer; }
+    .location-city svg { width: 14px; height: 14px; fill: var(--black); }
+
+    .avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: transform 300ms var(--transition);
+    }
+    .avatar:active { transform: scale(0.92); }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-dot {
+      position: absolute; top: 2px; right: 2px;
+      width: 10px; height: 10px;
+      background: #ff3b30;
+      border-radius: 50%;
+      border: 2px solid var(--white);
+    }
+
+    /* ── MAIN CONTENT ─────────────────────────────── */
+    .content {
+      padding: 24px 20px 100px;
+    }
+
+    /* ── SECTION TITLE ────────────────────────────── */
+    .section-header {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title { font-size: 26px; font-weight: 800; color: var(--black); }
+    .view-all {
+      font-size: 14px; color: var(--gray); font-weight: 500;
+      cursor: pointer;
+      transition: color 200ms var(--transition);
+    }
+    .view-all:hover { color: var(--black); }
+
+    /* ── CATEGORIES ───────────────────────────────── */
+    .categories-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 24px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+    }
+    .categories-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 18px;
+      background: var(--white);
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      box-shadow: var(--shadow);
+      transition: all 300ms var(--transition);
+      border: 2px solid transparent;
+    }
+    .cat-pill:active { transform: scale(0.95); }
+    .cat-pill.active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+    .cat-pill.active .cat-label { color: var(--white); }
+    .cat-emoji { font-size: 22px; line-height: 1; }
+    .cat-label { font-size: 15px; font-weight: 600; color: var(--black); }
+
+    /* ── PROMO BANNER ─────────────────────────────── */
+    .banner-scroll {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 28px;
+      padding-bottom: 4px;
+    }
+    .banner-scroll::-webkit-scrollbar { display: none; }
+
+    .banner {
+      flex-shrink: 0;
+      width: calc(100%);
+      border-radius: var(--radius-lg);
+      background: var(--black);
+      height: 160px;
+      overflow: hidden;
+      position: relative;
+      scroll-snap-align: center;
+      cursor: pointer;
+      transition: transform 300ms var(--transition);
+      display: flex;
+      align-items: center;
+    }
+    .banner:active { transform: scale(0.98); }
+
+    .banner-img {
+      position: absolute;
+      left: 0; top: 0;
+      width: 55%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .banner-food-emoji {
+      position: absolute;
+      left: 0; top: 0;
+      width: 55%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 90px;
+      filter: drop-shadow(0 8px 20px rgba(0,0,0,0.4));
+    }
+
+    .banner-text {
+      position: absolute;
+      right: 20px;
+      text-align: right;
+    }
+    .banner-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.1;
+    }
+    .banner-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 6px;
+      font-weight: 400;
+    }
+
+    /* orange banner variant */
+    .banner-2 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+    .banner-3 { background: linear-gradient(135deg, #0f3460 0%, #533483 100%); }
+
+    /* ── PRODUCT GRID ─────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 300ms var(--transition), box-shadow 300ms var(--transition);
+      position: relative;
+    }
+    .card:active { transform: scale(0.97); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+
+    .card-img-wrap {
+      height: 140px;
+      background: #f7f5f0;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .card-img-wrap img {
+      width: 110px; height: 110px;
+      object-fit: contain;
+      transition: transform 400ms var(--transition);
+    }
+    .card:hover .card-img-wrap img { transform: scale(1.06); }
+
+    .card-img-emoji {
+      font-size: 80px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
+      transition: transform 400ms var(--transition);
+    }
+    .card:hover .card-img-emoji { transform: scale(1.08) translateY(-4px); }
+
+    .fav-btn {
+      position: absolute; top: 12px; right: 12px;
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: transform 200ms var(--transition), background 200ms var(--transition);
+      z-index: 2;
+    }
+    .fav-btn:active { transform: scale(1.2); }
+    .fav-btn svg { width: 16px; height: 16px; stroke: #ccc; stroke-width: 2; fill: none; transition: all 200ms var(--transition); }
+    .fav-btn.liked svg { stroke: #ff3b30; fill: #ff3b30; }
+
+    .card-body { padding: 12px 14px 14px; }
+    .card-name { font-size: 15px; font-weight: 700; color: var(--black); margin-bottom: 8px; line-height: 1.2; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .card-price { font-size: 15px; font-weight: 700; color: var(--black); }
+    .card-rating { display: flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; color: #555; }
+    .star { color: #f5a623; font-size: 14px; }
+
+    /* ── BOTTOM NAV ───────────────────────────────── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: var(--white);
+      border-radius: 28px 28px 0 0;
+      padding: 12px 32px 24px;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.08);
+      z-index: 100;
+    }
+
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer;
+      transition: transform 200ms var(--transition);
+      padding: 4px 12px;
+      border-radius: 16px;
+    }
+    .nav-btn:active { transform: scale(0.9); }
+    .nav-btn svg { width: 24px; height: 24px; stroke: #ccc; stroke-width: 2; fill: none; transition: stroke 200ms var(--transition); }
+    .nav-btn.active svg { stroke: var(--black); }
+    .nav-btn span { font-size: 10px; font-weight: 600; color: #ccc; transition: color 200ms var(--transition); }
+    .nav-btn.active span { color: var(--black); }
+
+    /* cart badge */
+    .cart-wrap { position: relative; }
+    .cart-badge {
+      position: absolute; top: 0; right: 8px;
+      background: #ff3b30; color: white;
+      font-size: 9px; font-weight: 700;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--white);
+    }
+
+    /* ── TOAST ────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 90px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--black);
+      color: var(--white);
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      font-size: 14px; font-weight: 600;
+      opacity: 0;
+      transition: all 400ms var(--transition);
+      z-index: 200;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* scroll indicator dots for banner */
+    .dots { display: flex; gap: 6px; justify-content: center; margin-top: 10px; margin-bottom: 24px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #ddd; transition: all 300ms var(--transition); }
+    .dot.active { width: 20px; border-radius: 3px; background: var(--black); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="hand-zone">
+    <svg class="hand-svg" viewBox="0 0 120 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skinGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f5c5a3"/>
+          <stop offset="100%" stop-color="#e8a882"/>
+        </linearGradient>
+        <linearGradient id="skinGrad2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#edb88b"/>
+          <stop offset="100%" stop-color="#d4956a"/>
+        </linearGradient>
+      </defs>
+      <!-- Palm -->
+      <rect x="30" y="100" width="60" height="100" rx="18" fill="url(#skinGrad)"/>
+      <!-- Thumb -->
+      <rect x="10" y="115" width="28" height="42" rx="14" fill="url(#skinGrad)"/>
+      <!-- Index finger -->
+      <rect x="33" y="52" width="22" height="70" rx="11" fill="url(#skinGrad)"/>
+      <!-- Middle finger -->
+      <rect x="58" y="44" width="22" height="76" rx="11" fill="url(#skinGrad)"/>
+      <!-- Ring finger -->
+      <rect x="83" y="55" width="20" height="66" rx="10" fill="url(#skinGrad)"/>
+      <!-- Knuckle lines -->
+      <path d="M36 110 Q44 107 52 110" stroke="#d4956a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M60 108 Q69 105 78 108" stroke="#d4956a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M85 112 Q93 109 101 112" stroke="#d4956a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <!-- Nail highlights -->
+      <rect x="37" y="54" width="15" height="12" rx="6" fill="#f8d5be" opacity="0.7"/>
+      <rect x="62" y="46" width="15" height="12" rx="6" fill="#f8d5be" opacity="0.7"/>
+      <rect x="86" y="57" width="13" height="11" rx="5" fill="#f8d5be" opacity="0.7"/>
+      <!-- Thumb nail -->
+      <rect x="12" y="117" width="13" height="10" rx="5" fill="#f8d5be" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <nav class="nav-bar">
+    <div class="nav-icon" onclick="showToast('Search')">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+    <div class="location-block">
+      <div class="location-label">location:</div>
+      <div class="location-city" onclick="showToast('Change location')">
+        New York
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+    <div class="avatar" onclick="showToast('Profile')">
+      <div style="width:100%;height:100%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </div>
+      <div class="avatar-dot"></div>
+    </div>
+  </nav>
+</header>
+
+<!-- MAIN -->
+<main class="content">
+
+  <!-- SECTION HEADER -->
+  <div class="section-header">
+    <h1 class="section-title">Popular Food</h1>
+    <span class="view-all" onclick="showToast('View all')">view all</span>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="categories-scroll" id="cats">
+    <div class="cat-pill active" onclick="filterCat(this,'all')">
+      <span class="cat-emoji">🍜</span><span class="cat-label">All</span>
+    </div>
+    <div class="cat-pill" onclick="filterCat(this,'ramen')">
+      <span class="cat-emoji">🍜</span><span class="cat-label">Ramen</span>
+    </div>
+    <div class="cat-pill" onclick="filterCat(this,'sushi')">
+      <span class="cat-emoji">🍣</span><span class="cat-label">Sushi</span>
+    </div>
+    <div class="cat-pill" onclick="filterCat(this,'rolls')">
+      <span class="cat-emoji">🌯</span><span class="cat-label">Rolls</span>
+    </div>
+    <div class="cat-pill" onclick="filterCat(this,'pizza')">
+      <span class="cat-emoji">🍕</span><span class="cat-label">Pizza</span>
+    </div>
+    <div class="cat-pill" onclick="filterCat(this,'burger')">
+      <span class="cat-emoji">🍔</span><span class="cat-label">Burger</span>
+    </div>
+  </div>
+
+  <!-- PROMO BANNERS -->
+  <div class="banner-scroll" id="bannerScroll">
+    <div class="banner" onclick="showToast('Discount 50% — learn more!')">
+      <div class="banner-food-emoji">🍱</div>
+      <div class="banner-text">
+        <div class="banner-title">Discount<br>50%</div>
+        <div class="banner-sub">learn more...</div>
+      </div>
+    </div>
+    <div class="banner banner-2" onclick="showToast('Free delivery today!')">
+      <div class="banner-food-emoji">🚀</div>
+      <div class="banner-text">
+        <div class="banner-title">Free<br>Delivery</div>
+        <div class="banner-sub">orders over $20</div>
+      </div>
+    </div>
+    <div class="banner banner-3" onclick="showToast('New arrivals this week!')">
+      <div class="banner-food-emoji">🌮</div>
+      <div class="banner-text">
+        <div class="banner-title">New<br>Items</div>
+        <div class="banner-sub">try them now...</div>
+      </div>
+    </div>
+  </div>
+  <div class="dots" id="dots">
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+
+  <!-- PRODUCT GRID -->
+  <div class="grid" id="grid"></div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-btn active">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+  </div>
+  <div class="nav-btn">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <span>Search</span>
+  </div>
+  <div class="nav-btn cart-wrap" id="cartBtn">
+    <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+    <div class="cart-badge" id="cartBadge">0</div>
+    <span>Cart</span>
+  </div>
+  <div class="nav-btn">
+    <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+    <span>Saved</span>
+  </div>
+  <div class="nav-btn">
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>Profile</span>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── PRODUCT DATA ──────────────────────────────────
+  const products = [
+    { id:1, name:'Ichiraku Ramen',    emoji:'🍜', price:15.00, rating:4.5, cat:'ramen' },
+    { id:2, name:'Philadelphia Roll', emoji:'🍣', price:9.50,  rating:4.8, cat:'sushi' },
+    { id:3, name:'Dragon Roll',       emoji:'🌯', price:12.00, rating:4.7, cat:'rolls' },
+    { id:4, name:'Miso Soup',         emoji:'🥣', price:6.00,  rating:4.3, cat:'ramen' },
+    { id:5, name:'Salmon Sashimi',    emoji:'🐟', price:18.00, rating:4.9, cat:'sushi' },
+    { id:6, name:'Spicy Tuna Roll',   emoji:'🌶️', price:11.00, rating:4.6, cat:'rolls' },
+    { id:7, name:'Margherita Pizza',  emoji:'🍕', price:13.50, rating:4.4, cat:'pizza' },
+    { id:8, name:'Wagyu Burger',      emoji:'🍔', price:22.00, rating:4.9, cat:'burger'},
+  ];
+
+  let favorites = new Set();
+  let cartCount = 0;
+  let currentCat = 'all';
+
+  // ── RENDER GRID ───────────────────────────────────
+  function renderGrid(cat) {
+    const grid = document.getElementById('grid');
+    const filtered = cat === 'all' ? products : products.filter(p => p.cat === cat);
+    grid.innerHTML = '';
+    filtered.forEach((p, i) => {
+      const isFav = favorites.has(p.id);
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.animationDelay = (i * 60) + 'ms';
+      card.innerHTML = `
+        <div class="card-img-wrap">
+          <div class="card-img-emoji">${p.emoji}</div>
+          <div class="fav-btn ${isFav ? 'liked' : ''}" data-id="${p.id}" onclick="toggleFav(event,${p.id})">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">${p.name}</div>
+          <div class="card-footer">
+            <div class="card-price">$ ${p.price.toFixed(2)}</div>
+            <div class="card-rating"><span class="star">★</span>${p.rating}</div>
+          </div>
+        </div>
+      `;
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.fav-btn')) return;
+        addToCart(p);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  // ── FILTER ────────────────────────────────────────
+  function filterCat(el, cat) {
+    currentCat = cat;
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderGrid(cat);
+  }
+
+  // ── FAVORITES ─────────────────────────────────────
+  function toggleFav(e, id) {
+    e.stopPropagation();
+    const btn = e.currentTarget;
+    if (favorites.has(id)) {
+      favorites.delete(id);
+      btn.classList.remove('liked');
+      showToast('Removed from saved');
+    } else {
+      favorites.add(id);
+      btn.classList.add('liked');
+      showToast('Added to saved ♥');
+    }
+  }
+
+  // ── CART ──────────────────────────────────────────
+  function addToCart(p) {
+    cartCount++;
+    document.getElementById('cartBadge').textContent = cartCount;
+    showToast(`${p.emoji} ${p.name} added to cart`);
+  }
+
+  // ── TOAST ─────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // ── BANNER DOTS ───────────────────────────────────
+  const bannerScroll = document.getElementById('bannerScroll');
+  const dotsEls = document.querySelectorAll('.dot');
+
+  bannerScroll.addEventListener('scroll', () => {
+    const idx = Math.round(bannerScroll.scrollLeft / bannerScroll.offsetWidth);
+    dotsEls.forEach((d, i) => d.classList.toggle('active', i === idx));
+  }, { passive: true });
+
+  // ── NAV BUTTONS ───────────────────────────────────
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ── INIT ──────────────────────────────────────────
+  renderGrid('all');
+</script>
+</body>
+</html>
